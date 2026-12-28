@@ -2,6 +2,8 @@
 
 A responsive Pokédex web app built with plain HTML, CSS and JavaScript. It loads its data from the [PokéAPI](https://pokeapi.co/) and shows types, base stats and full evolution trees.
 
+**[Open the live demo](https://naiba19.github.io/Pokedex/)**
+
 ![Pokémon list with cards colored by type](./assets/screenshots/list.webp)
 
 ## Features
@@ -34,6 +36,10 @@ There are no frameworks, dependencies or build steps.
 - **Late responses:** if you switch Pokémon quickly, an older response cannot overwrite the current view.
 - **Error handling:** failed requests show a message and can be tried again.
 - **Accessibility:** semantic lists and buttons, ARIA labels, keyboard navigation and support for reduced motion.
+
+## What I learned
+
+When I switched Pokémon quickly, an older response could overwrite the newer one. I learned to check whether a response still belongs to the Pokémon on screen.
 
 ## Run locally
 
