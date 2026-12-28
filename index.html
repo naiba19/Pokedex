@@ -59,26 +59,31 @@
                 ×
             </button>
 
-            <button type="button" data-id="prev-button" aria-label="Show previous Pokémon">
-                ←
-            </button>
-
             <div class="dialog-pokemon">
-                <h2 class="dialog-name"></h2>
+                <div class="dialog-header">
+                    <span class="dialog-id"></span>
+                    <h2 class="dialog-name"></h2>
+                    <div class="dialog-types"></div>
 
-                <img data-id="dialog-image" src="" alt="">
+                    <div class="dialog-image-row">
+                        <button type="button" data-id="prev-button" aria-label="Show previous Pokémon">
+                            ←
+                        </button>
 
-                <div class="pokemon-stats">
-                    <p>HP: <span class="stat-hp"></span></p>
-                    <p>Attack: <span class="stat-attack"></span></p>
-                    <p>Defense: <span class="stat-defense"></span></p>
+                        <img data-id="dialog-image" src="" alt="">
+
+                        <button type="button" data-id="next-button" aria-label="Show next Pokémon">
+                            →
+                        </button>
+                    </div>
                 </div>
 
-                <div class="evolution-chain" data-id="evolution-chain"></div>
+                <div class="dialog-body">
+                    <h3>Base Stats</h3>
+                    <ul class="pokemon-stats" aria-label="Base stats"></ul>
+                    <p class="evolution-chain" data-id="evolution-chain"></p>
+                </div>
             </div>
-
-            <button type="button" data-id="next-button" aria-label="Show next Pokémon">→
-            </button>
         </div>
 
     </dialog>

@@ -1,6 +1,15 @@
 const API_URL = "https://pokeapi.co/api/v2/pokemon";
 const SPECIES_API_URL = "https://pokeapi.co/api/v2/pokemon-species";
 const POKEMON_LIMIT = 20;
+const MAX_BASE_STAT = 255;
+const STAT_LABELS = {
+    "hp": "HP",
+    "attack": "Attack",
+    "defense": "Defense",
+    "special-attack": "Sp. Atk",
+    "special-defense": "Sp. Def",
+    "speed": "Speed"
+};
 
 let offset = 0;
 let pokemonDetailsData = [];
@@ -174,37 +183,41 @@ async function openPokemonDialog(pokemon) {
 }
 
 function displayPokemonDetails(pokemon) {
-    const dialogName = document.querySelector(".dialog-name");
-    const dialogImage = document.querySelector('[data-id="dialog-image"]');
+    dialog.className = `type-${pokemon.types[0].type.name}`;
+    document.querySelector(".dialog-id").textContent =
+        `#${String(pokemon.id).padStart(3, "0")}`;
+    document.querySelector(".dialog-name").textContent = pokemon.name;
+    document.querySelector(".dialog-types").innerHTML =
+        createTypeBadges(pokemon.types);
+    document.querySelector(".pokemon-stats").innerHTML =
+        pokemon.stats.map(createStatRow).join("");
 
-    dialogName.textContent = pokemon.name;
-    dialogImage.src = pokemon.sprites.front_default;
-    dialogImage.alt = pokemon.name;
-    dialogImage.dataset.pokemonId = pokemon.id;
-
-    displayPokemonStats(pokemon);
+    displayPokemonImage(pokemon);
 }
 
-function displayPokemonStats(pokemon) {
-    document.querySelector(".stat-hp").textContent =
-        pokemon.stats[0].base_stat;
+function displayPokemonImage(pokemon) {
+    const dialogImage = document.querySelector('[data-id="dialog-image"]');
+    const artwork = pokemon.sprites.other["official-artwork"].front_default;
 
-    document.querySelector(".stat-attack").textContent =
-        pokemon.stats[1].base_stat;
+    dialogImage.src = artwork || pokemon.sprites.front_default;
+    dialogImage.alt = pokemon.name;
+    dialogImage.dataset.pokemonId = pokemon.id;
+}
 
-    document.querySelector(".stat-defense").textContent =
-        pokemon.stats[2].base_stat;
+function getStatLevel(value) {
+    if (value < 50) return "stat-low";
+    if (value < 90) return "stat-medium";
+    return "stat-high";
 }
 
 async function displayPokemonEvolution(pokemon) {
     showEvolutionText(pokemon, "Loading evolution...");
 
     try {
-        const evolutionData = await loadEvolutionChain(pokemon);
-        const evolutionNames = getEvolutionNames(evolutionData.chain)
-            .map(capitalizePokemonName);
+        const { chain } = await loadEvolutionChain(pokemon);
+        const names = getEvolutionNames(chain).map(capitalizePokemonName);
 
-        showEvolutionText(pokemon, `Evolution: ${evolutionNames.join(" → ")}`);
+        showEvolutionText(pokemon, `Evolution: ${names.join(" → ")}`);
     } catch (error) {
         console.error("Failed to load evolution:", error);
         showEvolutionText(pokemon, "Evolution could not be loaded.");
