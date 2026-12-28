@@ -31,6 +31,7 @@ const searchForm = document.querySelector(".search-form");
 const searchInput = document.querySelector('[data-id="search-input"]');
 const searchHint = document.querySelector(".search-hint");
 const notFound = document.querySelector('[data-id="not-found"]');
+const loadError = document.querySelector(".load-error");
 const loading = document.querySelector('[data-id="loading"]');
 
 async function init() {
@@ -42,6 +43,12 @@ function setLoadingState(loadingState) {
     isLoading = loadingState;
     loading.hidden = !loadingState;
     loadMoreButton.disabled = loadingState;
+    if (loadingState) clearMessages();
+}
+
+function clearMessages() {
+    loadError.textContent = "";
+    searchHint.textContent = "";
 }
 
 async function fetchJson(url) {
@@ -60,19 +67,15 @@ async function fetchPokemonData() {
 
 async function loadPokemon() {
     if (isLoading) return;
-
     setLoadingState(true);
-
     try {
         const data = await fetchPokemonData();
-
         await renderPokemon(data.results);
         offset += POKEMON_LIMIT;
     } catch (error) {
         console.error("Failed to load Pokémon:", error);
-        alert("Could not load Pokémon. Please try again.");
+        loadError.textContent = "Could not load Pokémon. Please try again.";
     } finally {
-        await new Promise((resolve) => setTimeout(resolve, 500));
         setLoadingState(false);
     }
 }
@@ -102,7 +105,7 @@ async function searchPokemon() {
     if (isLoading) return;
 
     const searchTerm = searchInput.value.trim().toLowerCase().replace(/\s+/g, "-");
-    searchHint.textContent = "";
+    clearMessages();
 
     if (searchTerm.length >= MIN_SEARCH_LENGTH) {
         await showMatchingPokemon(searchTerm);

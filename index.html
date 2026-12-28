@@ -38,7 +38,8 @@
         </p>
 
 
-        <div class="loading-overlay" data-id="loading" hidden>
+        <div class="loading-overlay" data-id="loading" role="status" hidden>
+            <span class="spinner" aria-hidden="true"></span>
             <p>Loading...</p>
         </div>
 
@@ -47,6 +48,8 @@
         </ul>
 
         <div class="load-more-container">
+            <p class="load-error" role="alert"></p>
+
             <button type="button" data-id="load-more-button" aria-label="Load more Pokémon">
                 Load More
             </button>
