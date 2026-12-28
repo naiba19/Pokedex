@@ -130,25 +130,20 @@ button {
     border: none;
     border-radius: 8px;
     padding: 12px 20px;
-    background-color: var(--ball-red);
+    background-color: var(--ball-black);
     color: var(--ball-white);
     font-weight: 500;
-    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+    transition: background-color 0.2s ease;
 }
 
+.search-form button:hover,
 .load-more-container button:hover {
-    transform: translateY(-2px);
-    opacity: 0.9;
+    background-color: #3a4154;
 }
 
-/* Joined to the search field, in the black of the Poké Ball band. */
+/* Joined to the search field. */
 .search-form button {
     border-radius: 0 8px 8px 0;
-    background-color: var(--ball-black);
-}
-
-.search-form button:hover {
-    background-color: #3a4154;
 }
 
 .search-form :focus-visible {
@@ -324,12 +319,12 @@ button {
 
 .load-more-container button {
     min-width: 180px;
+    min-height: 51px;
 }
 
 .load-more-container button:disabled {
     cursor: not-allowed;
     opacity: 0.5;
-    transform: none;
 }
 
 dialog {
