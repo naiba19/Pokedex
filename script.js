@@ -1,5 +1,6 @@
 const API_URL = "https://pokeapi.co/api/v2/pokemon";
 const SPECIES_API_URL = "https://pokeapi.co/api/v2/pokemon-species";
+const ARTWORK_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork";
 const POKEMON_LIMIT = 20;
 const MAX_BASE_STAT = 255;
 const STAT_LABELS = {
@@ -158,13 +159,8 @@ async function loadEvolutionChain(pokemon) {
     return evolutionData;
 }
 
-function getEvolutionNames(chain) {
-    const names = [chain.species.name];
-
-    chain.evolves_to.forEach((evolution) => {
-        names.push(...getEvolutionNames(evolution));
-    });
-    return names;
+function getSpeciesId(species) {
+    return species.url.split("/").at(-2);
 }
 
 function updateNavigationButtons(currentIndex) {
@@ -211,30 +207,27 @@ function getStatLevel(value) {
 }
 
 async function displayPokemonEvolution(pokemon) {
-    showEvolutionText(pokemon, "Loading evolution...");
+    showEvolution(pokemon, "<p>Loading evolution...</p>");
 
     try {
         const { chain } = await loadEvolutionChain(pokemon);
-        const names = getEvolutionNames(chain).map(capitalizePokemonName);
-
-        showEvolutionText(pokemon, `Evolution: ${names.join(" → ")}`);
+        const html = chain.evolves_to.length > 0
+            ? createEvolutionTree(chain, pokemon.species.name)
+            : "<p>This Pokémon does not evolve.</p>";
+        showEvolution(pokemon, html);
     } catch (error) {
         console.error("Failed to load evolution:", error);
-        showEvolutionText(pokemon, "Evolution could not be loaded.");
+        showEvolution(pokemon, "<p>Evolution could not be loaded.</p>");
     }
 }
 
-function showEvolutionText(pokemon, text) {
+function showEvolution(pokemon, html) {
     const dialogImage = document.querySelector('[data-id="dialog-image"]');
 
     // Ignore late responses for a Pokémon that is no longer shown.
     if (Number(dialogImage.dataset.pokemonId) !== pokemon.id) return;
 
-    document.querySelector('[data-id="evolution-chain"]').textContent = text;
-}
-
-function capitalizePokemonName(name) {
-    return name.charAt(0).toUpperCase() + name.slice(1);
+    document.querySelector('[data-id="evolution-chain"]').innerHTML = html;
 }
 
 function updatePokemonDialogNavigation(pokemon) {

@@ -444,10 +444,63 @@ dialog::backdrop {
     background-color: #4ade80;
 }
 
+.pokemon-stats + h3 {
+    margin-top: 24px;
+}
+
 .evolution-chain {
-    margin-top: 20px;
-    line-height: 1.5;
+    --evolution-size: 80px;
+    min-height: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.evolution-chain ul {
+    list-style: none;
+}
+
+.evolution-branch {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.evolution-options {
+    display: grid;
+    gap: 8px 4px;
+}
+
+.evolution-grid {
+    --evolution-size: 72px;
+    grid-template-columns: repeat(4, auto);
+}
+
+.evolution-arrow {
+    flex: 0 0 16px;
     text-align: center;
+}
+
+.evolution-item {
+    width: var(--evolution-size);
+    padding: 4px;
+    border-radius: 12px;
+    font-size: 12px;
+    text-align: center;
+    text-transform: capitalize;
+    overflow-wrap: anywhere;
+}
+
+.evolution-item[aria-current] {
+    background-color: #334155;
+    font-weight: 700;
+}
+
+.evolution-item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
 }
 
 [data-id="prev-button"],
@@ -590,7 +643,28 @@ dialog::backdrop {
     }
 
     .dialog-body {
-        padding: 20px 16px;
+        padding: 20px 12px;
+    }
+
+    .evolution-chain {
+        --evolution-size: 66px;
+    }
+
+    .evolution-branch {
+        gap: 2px;
+    }
+
+    .evolution-item {
+        padding: 2px;
+        font-size: 11px;
+    }
+
+    .evolution-arrow {
+        flex-basis: 12px;
+    }
+
+    .evolution-grid {
+        grid-template-columns: repeat(2, auto);
     }
 }
 

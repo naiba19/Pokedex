@@ -32,3 +32,41 @@ function createStatRow(stat) {
         </li>
     `;
 }
+
+function createEvolutionTree(chain, currentName) {
+    return `<ul class="evolution-tree">${createEvolutionBranch(chain, currentName)}</ul>`;
+}
+
+function createEvolutionBranch(chain, currentName) {
+    return `
+        <li class="evolution-branch">
+            ${createEvolutionItem(chain.species, currentName)}
+            ${createNextEvolutions(chain.evolves_to, currentName)}
+        </li>
+    `;
+}
+
+function createNextEvolutions(evolutions, currentName) {
+    if (evolutions.length === 0) return "";
+
+    const layout = evolutions.length > 3 ? "evolution-grid" : "";
+    const branches = evolutions
+        .map((evolution) => createEvolutionBranch(evolution, currentName))
+        .join("");
+
+    return `
+        <span class="evolution-arrow" aria-hidden="true">→</span>
+        <ul class="evolution-options ${layout}">${branches}</ul>
+    `;
+}
+
+function createEvolutionItem(species, currentName) {
+    const isCurrent = species.name === currentName;
+
+    return `
+        <span class="evolution-item" ${isCurrent ? 'aria-current="true"' : ""}>
+            <img src="${ARTWORK_URL}/${getSpeciesId(species)}.png" alt="">
+            <span>${species.name}</span>
+        </span>
+    `;
+}
