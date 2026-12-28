@@ -29,12 +29,18 @@ function setLoadingState(loadingState) {
     loadMoreButton.disabled = loadingState;
 }
 
-async function fetchPokemonData() {
-    const response = await fetch(
-        `${API_URL}?limit=${POKEMON_LIMIT}&offset=${offset}`
-    );
+async function fetchJson(url) {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}: ${url}`);
+    }
 
     return response.json();
+}
+
+async function fetchPokemonData() {
+    return fetchJson(`${API_URL}?limit=${POKEMON_LIMIT}&offset=${offset}`);
 }
 
 async function loadPokemon() {
@@ -79,11 +85,9 @@ async function getPokemonDetails(pokemonArray) {
                 return pokemonCache[pokemon.name];
             }
 
-            const response = await fetch(pokemon.url);
-            const data = await response.json();
+            const data = await fetchJson(pokemon.url);
             pokemonCache[pokemon.name] = data;
             return data;
-
         })
     );
 }
@@ -139,14 +143,8 @@ async function loadEvolutionChain(pokemon) {
         return evolutionCache[pokemon.id];
     }
 
-    const speciesResponse = await fetch(
-        `${SPECIES_API_URL}/${pokemon.id}`
-    );
-
-    const speciesData = await speciesResponse.json();
-    const evolutionUrl = speciesData.evolution_chain.url;
-    const evolutionResponse = await fetch(evolutionUrl);
-    const evolutionData = await evolutionResponse.json();
+    const speciesData = await fetchJson(`${SPECIES_API_URL}/${pokemon.id}`);
+    const evolutionData = await fetchJson(speciesData.evolution_chain.url);
     evolutionCache[pokemon.id] = evolutionData;
     return evolutionData;
 }
@@ -170,9 +168,9 @@ function updateNavigationButtons(currentIndex) {
 
 async function openPokemonDialog(pokemon) {
     displayPokemonDetails(pokemon);
-    await displayPokemonEvolution(pokemon);
     updatePokemonDialogNavigation(pokemon);
     showPokemonDialog();
+    await displayPokemonEvolution(pokemon);
 }
 
 function displayPokemonDetails(pokemon) {
@@ -199,14 +197,27 @@ function displayPokemonStats(pokemon) {
 }
 
 async function displayPokemonEvolution(pokemon) {
-    const evolutionData = await loadEvolutionChain(pokemon);
-    const evolutionNames = getEvolutionNames(evolutionData.chain);
-    const formattedEvolutionNames = evolutionNames.map(
-        (name) => capitalizePokemonName(name)
-    );
+    showEvolutionText(pokemon, "Loading evolution...");
 
-    document.querySelector('[data-id="evolution-chain"]').textContent =
-        `Evolution: ${formattedEvolutionNames.join(" → ")}`;
+    try {
+        const evolutionData = await loadEvolutionChain(pokemon);
+        const evolutionNames = getEvolutionNames(evolutionData.chain)
+            .map(capitalizePokemonName);
+
+        showEvolutionText(pokemon, `Evolution: ${evolutionNames.join(" → ")}`);
+    } catch (error) {
+        console.error("Failed to load evolution:", error);
+        showEvolutionText(pokemon, "Evolution could not be loaded.");
+    }
+}
+
+function showEvolutionText(pokemon, text) {
+    const dialogImage = document.querySelector('[data-id="dialog-image"]');
+
+    // Ignore late responses for a Pokémon that is no longer shown.
+    if (Number(dialogImage.dataset.pokemonId) !== pokemon.id) return;
+
+    document.querySelector('[data-id="evolution-chain"]').textContent = text;
 }
 
 function capitalizePokemonName(name) {
@@ -340,5 +351,3 @@ function closePokemonDialog() {
 function resetBodyScroll() {
     document.body.style.overflow = "";
 }
-
-init();
