@@ -84,7 +84,6 @@ button {
     border-radius: 8px;
     background-color: #1e293b;
     color: #f8fafc;
-    outline: none;
 }
 
 .search-form input::placeholder {
@@ -126,7 +125,6 @@ button {
     gap: 24px;
     width: 100%;
     min-width: 0;
-    overflow-x: clip;
 }
 
 .pokemon-card {
@@ -558,6 +556,13 @@ dialog::backdrop {
     margin: 0;
 }
 
+/* White ring between dark rings, so it is visible on every card color. */
+:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 7px #111827;
+}
+
 @media (max-width: 1000px) {
     .pokemon-list {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -579,7 +584,7 @@ dialog::backdrop {
 
 @media (max-width: 700px) {
     .pokemon-list {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 16px;
     }
 

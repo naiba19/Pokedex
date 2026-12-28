@@ -188,11 +188,16 @@ function getIdFromUrl(url) {
 }
 
 function updateNavigationButtons(currentIndex) {
-    document.querySelector('[data-id="prev-button"]').disabled =
-        currentIndex <= 0;
+    const prevButton = document.querySelector('[data-id="prev-button"]');
+    const nextButton = document.querySelector('[data-id="next-button"]');
+    const focusedElement = document.activeElement;
 
-    document.querySelector('[data-id="next-button"]').disabled =
-        currentIndex >= displayedPokemonData.length - 1;
+    prevButton.disabled = currentIndex <= 0;
+    nextButton.disabled = currentIndex >= displayedPokemonData.length - 1;
+
+    // A disabled button loses the focus, so move it to the other one.
+    if (focusedElement === prevButton && prevButton.disabled) nextButton.focus();
+    if (focusedElement === nextButton && nextButton.disabled) prevButton.focus();
 }
 
 async function openPokemonDialog(pokemon) {
@@ -324,8 +329,16 @@ function setLoadMoreEventListeners() {
             return;
         }
 
-        loadPokemon();
+        loadMorePokemon();
     });
+}
+
+async function loadMorePokemon() {
+    const firstNewIndex = pokemonDetailsData.length;
+    await loadPokemon();
+
+    const firstNewCard = document.querySelectorAll('[data-id="card"]')[firstNewIndex];
+    (firstNewCard || loadMoreButton).focus();
 }
 
 function setPokemonCardEventListeners() {
