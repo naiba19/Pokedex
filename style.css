@@ -1,6 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
 
 
+:root {
+    --ball-red: #c8242f;
+    --ball-black: #1b1f2a;
+    --ball-white: #ffffff;
+    --logo-yellow: #ffcb05;
+    --page-background: #e8ecf3;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -14,8 +22,8 @@ body * {
 }
 
 body {
-    background: #0a1c49;
-    color: #f8fafc;
+    background-color: var(--page-background);
+    color: var(--ball-black);
     min-height: 100vh;
 }
 
@@ -29,9 +37,26 @@ button {
 }
 
 .header {
-    background: linear-gradient(135deg, #111827 0%, #172554 100%);
-    padding: 32px 20px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    position: relative;
+    background: var(--ball-red) url("./assets/pokeball-outline.svg") no-repeat left -120px top -170px / 620px;
+    padding: 32px 20px 64px;
+    border-bottom: 16px solid var(--ball-black);
+    color: var(--ball-white);
+}
+
+/* Round Poké Ball button in the middle of the black band. */
+.header::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -44px;
+    width: 72px;
+    height: 72px;
+    box-sizing: border-box;
+    border: 14px solid var(--ball-black);
+    border-radius: 50%;
+    background-color: var(--ball-white);
+    transform: translateX(-50%);
 }
 
 .header-content {
@@ -58,11 +83,9 @@ button {
 }
 
 .search-form {
-    width: min(420px, 100%);
+    width: min(480px, 100%);
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
+    flex-wrap: wrap;
 }
 
 .search-form label {
@@ -78,16 +101,23 @@ button {
 }
 
 .search-form input {
-    width: 420px;
+    flex: 1;
+    min-width: 0;
     padding: 14px 18px;
-    border: 1px solid #475569;
-    border-radius: 8px;
-    background-color: #1e293b;
-    color: #f8fafc;
+    border: 2px solid var(--ball-black);
+    border-radius: 8px 0 0 8px;
+    background-color: var(--ball-white);
+    color: var(--ball-black);
 }
 
 .search-form input::placeholder {
-    color: #94a3b8;
+    color: #64748b;
+}
+
+.search-hint {
+    flex-basis: 100%;
+    margin-top: 12px;
+    text-align: center;
 }
 
 .search-hint:empty,
@@ -100,23 +130,37 @@ button {
     border: none;
     border-radius: 8px;
     padding: 12px 20px;
-    background-color: #b3361a;
-    color: #ffffff;
+    background-color: var(--ball-red);
+    color: var(--ball-white);
     font-weight: 500;
-    transition: transform 0.2s ease, opacity 0.2s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
 }
 
-.search-form button:hover,
 .load-more-container button:hover {
     transform: translateY(-2px);
     opacity: 0.9;
+}
+
+/* Joined to the search field, in the black of the Poké Ball band. */
+.search-form button {
+    border-radius: 0 8px 8px 0;
+    background-color: var(--ball-black);
+}
+
+.search-form button:hover {
+    background-color: #3a4154;
+}
+
+.search-form :focus-visible {
+    position: relative;
+    z-index: 1;
 }
 
 .content {
     width: 100%;
     max-width: 1440px;
     margin: 0 auto;
-    padding: 40px 20px;
+    padding: 72px 20px 40px;
 }
 
 .pokemon-list {
@@ -249,6 +293,7 @@ button {
 
 .pokemon-types {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 6px;
 }
@@ -559,7 +604,7 @@ dialog::backdrop {
     width: 56px;
     height: 56px;
     border: 6px solid rgba(255, 255, 255, 0.3);
-    border-top-color: #ffcb05;
+    border-top-color: var(--logo-yellow);
     border-radius: 50%;
     animation: spin 0.9s linear infinite;
 }
@@ -597,22 +642,24 @@ dialog::backdrop {
     box-shadow: 0 0 0 7px #111827;
 }
 
+/* Only when there is free space next to the cards. */
+@media (min-width: 1700px) {
+    body {
+        background: var(--page-background) url("./assets/pokeball-outline.svg") no-repeat fixed right -300px bottom -120px / 680px;
+    }
+}
+
 @media (max-width: 1000px) {
+    .header {
+        background-image: none;
+    }
+
     .pokemon-list {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .header-content {
         flex-wrap: wrap;
-    }
-
-    .search-form {
-        width: 100%;
-        margin-left: 0;
-    }
-
-    .search-form input {
-        flex: 1;
     }
 }
 
@@ -627,7 +674,7 @@ dialog::backdrop {
     }
 
     .content {
-        padding: 24px 16px;
+        padding: 56px 16px 24px;
     }
 
     .pokemon-card {
@@ -643,7 +690,7 @@ dialog::backdrop {
 
 @media (max-width: 480px) {
     .header {
-        padding: 20px 16px;
+        padding: 20px 16px 52px;
     }
 
     .header-content {
@@ -653,15 +700,6 @@ dialog::backdrop {
     .logo img {
         width: 100%;
         max-width: 400px;
-    }
-
-    .search-form {
-        flex-direction: column;
-    }
-
-    .search-form input,
-    .search-form button {
-        width: 100%;
     }
 
     .pokemon-list {
@@ -713,7 +751,7 @@ dialog::backdrop {
 
 @media (max-width: 320px) {
     .content {
-        padding: 20px 12px;
+        padding: 56px 12px 20px;
     }
 
     .pokemon-card {
