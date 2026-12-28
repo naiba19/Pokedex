@@ -1,6 +1,16 @@
 const API_URL = "https://pokeapi.co/api/v2/pokemon";
 const SPECIES_API_URL = "https://pokeapi.co/api/v2/pokemon-species";
 const ARTWORK_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork";
+// Embedded as a data URL, so the placeholder also works without a connection.
+const PLACEHOLDER_IMAGE = "data:image/svg+xml," + encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <g fill="#f8fafc" stroke="#111827" stroke-width="5" opacity="0.6">
+            <circle cx="50" cy="50" r="32"/>
+            <path d="M18 50a32 32 0 0 1 64 0z" fill="#b3361a"/>
+            <circle cx="50" cy="50" r="9"/>
+        </g>
+    </svg>
+`);
 const POKEMON_LIMIT = 20;
 const MIN_SEARCH_LENGTH = 3;
 const FIRST_FORM_ID = 10001;
@@ -315,6 +325,19 @@ function setEventListener() {
     setPokemonCardEventListeners();
     setNavigationEventListeners();
     setDialogEventListeners();
+    setImageErrorListener();
+}
+
+function setImageErrorListener() {
+    // Error events do not bubble, so they are caught in the capture phase.
+    document.addEventListener("error", showPlaceholderImage, true);
+}
+
+function showPlaceholderImage(event) {
+    const image = event.target;
+
+    if (!image.matches("main img, dialog img")) return;
+    if (image.src !== PLACEHOLDER_IMAGE) image.src = PLACEHOLDER_IMAGE;
 }
 
 function setSearchEventListeners() {
