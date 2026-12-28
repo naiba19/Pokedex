@@ -36,7 +36,6 @@ let isSearchActive = false;
 const pokemonList = document.querySelector(".pokemon-list");
 const loadMoreButton = document.querySelector('[data-id="load-more-button"]');
 const dialog = document.querySelector('[data-id="dialog"]');
-const pokemonCards = document.querySelector(".pokemon-list");
 const searchForm = document.querySelector(".search-form");
 const searchInput = document.querySelector('[data-id="search-input"]');
 const searchHint = document.querySelector(".search-hint");
@@ -288,35 +287,15 @@ function showPokemonDialog() {
     document.body.style.overflow = "hidden";
 }
 
-function showNextPokemon() {
-    const currentId = Number(
-        document.querySelector('[data-id="dialog-image"]').dataset.pokemonId
-    );
-
+function navigatePokemon(step) {
+    const dialogImage = document.querySelector('[data-id="dialog-image"]');
+    const currentId = Number(dialogImage.dataset.pokemonId);
     const currentIndex = displayedPokemonData.findIndex(
         (pokemon) => pokemon.id === currentId
     );
+    const pokemon = displayedPokemonData[currentIndex + step];
 
-    const nextPokemon = displayedPokemonData[currentIndex + 1];
-
-    if (nextPokemon) {
-        openPokemonDialog(nextPokemon);
-    }
-}
-
-function showPreviousPokemon() {
-    const currentId = Number(
-        document.querySelector('[data-id="dialog-image"]').dataset.pokemonId
-    );
-
-    const currentIndex = displayedPokemonData.findIndex(
-        (pokemon) => pokemon.id === currentId
-    );
-    const previousPokemon = displayedPokemonData[currentIndex - 1];
-
-    if (previousPokemon) {
-        openPokemonDialog(previousPokemon);
-    }
+    if (pokemon) openPokemonDialog(pokemon);
 }
 
 function setEventListener() {
@@ -368,7 +347,7 @@ async function loadMorePokemon() {
 }
 
 function setPokemonCardEventListeners() {
-    pokemonCards.addEventListener("click", (event) => {
+    pokemonList.addEventListener("click", (event) => {
         const card = event.target.closest('[data-id="card"]');
 
         if (!card) return;
@@ -384,10 +363,10 @@ function setPokemonCardEventListeners() {
 
 function setNavigationEventListeners() {
     document.querySelector('[data-id="next-button"]')
-        .addEventListener("click", showNextPokemon);
+        .addEventListener("click", () => navigatePokemon(1));
 
     document.querySelector('[data-id="prev-button"]')
-        .addEventListener("click", showPreviousPokemon);
+        .addEventListener("click", () => navigatePokemon(-1));
 
     document.addEventListener("keydown", handleDialogKeyboardNavigation);
 }
@@ -395,8 +374,8 @@ function setNavigationEventListeners() {
 function handleDialogKeyboardNavigation(event) {
     if (!dialog.open) return;
 
-    if (event.key === "ArrowRight") showNextPokemon();
-    if (event.key === "ArrowLeft") showPreviousPokemon();
+    if (event.key === "ArrowRight") navigatePokemon(1);
+    if (event.key === "ArrowLeft") navigatePokemon(-1);
 }
 
 function setDialogEventListeners() {
