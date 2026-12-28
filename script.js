@@ -2,6 +2,8 @@ const API_URL = "https://pokeapi.co/api/v2/pokemon";
 const SPECIES_API_URL = "https://pokeapi.co/api/v2/pokemon-species";
 const ARTWORK_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork";
 const POKEMON_LIMIT = 20;
+const MIN_SEARCH_LENGTH = 3;
+const FIRST_FORM_ID = 10001;
 const MAX_BASE_STAT = 255;
 const STAT_LABELS = {
     "hp": "HP",
@@ -16,6 +18,7 @@ let offset = 0;
 let pokemonDetailsData = [];
 let displayedPokemonData = [];
 let pokemonCache = {};
+let pokemonNameList = [];
 let evolutionCache = {};
 let isLoading = false;
 let isSearchActive = false;
@@ -26,6 +29,7 @@ const dialog = document.querySelector('[data-id="dialog"]');
 const pokemonCards = document.querySelector(".pokemon-list");
 const searchForm = document.querySelector(".search-form");
 const searchInput = document.querySelector('[data-id="search-input"]');
+const searchHint = document.querySelector(".search-hint");
 const notFound = document.querySelector('[data-id="not-found"]');
 const loading = document.querySelector('[data-id="loading"]');
 
@@ -35,6 +39,7 @@ async function init() {
 }
 
 function setLoadingState(loadingState) {
+    isLoading = loadingState;
     loading.hidden = !loadingState;
     loadMoreButton.disabled = loadingState;
 }
@@ -56,7 +61,6 @@ async function fetchPokemonData() {
 async function loadPokemon() {
     if (isLoading) return;
 
-    isLoading = true;
     setLoadingState(true);
 
     try {
@@ -70,22 +74,14 @@ async function loadPokemon() {
     } finally {
         await new Promise((resolve) => setTimeout(resolve, 500));
         setLoadingState(false);
-        isLoading = false;
     }
 }
 
 async function renderPokemon(pokemonArray) {
     const pokemonDetails = await getPokemonDetails(pokemonArray);
     pokemonDetailsData = [...pokemonDetailsData, ...pokemonDetails];
-    if (searchInput.value.trim().length < 3) {
-        displayedPokemonData = [...pokemonDetailsData];
-    }
-
-    if (searchInput.value.trim().length >= 3) {
-        searchPokemon();
-    } else {
-        renderPokemonCards(pokemonDetails);
-    }
+    displayedPokemonData = [...pokemonDetailsData];
+    renderPokemonCards(pokemonDetails);
 }
 
 async function getPokemonDetails(pokemonArray) {
@@ -102,19 +98,33 @@ async function getPokemonDetails(pokemonArray) {
     );
 }
 
-function searchPokemon() {
-    const searchTerm = searchInput.value.trim().toLowerCase();
+async function searchPokemon() {
+    if (isLoading) return;
 
-    if (searchTerm.length < 3) {
-        resetPokemonSearch();
+    const searchTerm = searchInput.value.trim().toLowerCase().replace(/\s+/g, "-");
+    searchHint.textContent = "";
+
+    if (searchTerm.length >= MIN_SEARCH_LENGTH) {
+        await showMatchingPokemon(searchTerm);
         return;
     }
 
-    isSearchActive = true;
+    resetPokemonSearch();
+    if (searchTerm) searchHint.textContent = "Please enter at least 3 letters.";
+}
 
-    const filteredPokemon = filterPokemonByName(searchTerm);
+async function showMatchingPokemon(searchTerm) {
+    setLoadingState(true);
 
-    displaySearchResults(filteredPokemon);
+    try {
+        const matches = await findPokemonByName(searchTerm);
+        displaySearchResults(await getPokemonDetails(matches));
+    } catch (error) {
+        console.error("Search failed:", error);
+        searchHint.textContent = "Search failed. Please try again.";
+    } finally {
+        setLoadingState(false);
+    }
 }
 
 function resetPokemonSearch() {
@@ -126,13 +136,27 @@ function resetPokemonSearch() {
     notFound.hidden = true;
 }
 
-function filterPokemonByName(searchTerm) {
-    return pokemonDetailsData.filter((pokemon) =>
-        pokemon.name.includes(searchTerm)
-    );
+async function findPokemonByName(searchTerm) {
+    const nameList = await loadPokemonNameList();
+
+    return nameList.filter((pokemon) => pokemon.name.includes(searchTerm));
+}
+
+async function loadPokemonNameList() {
+    if (pokemonNameList.length === 0) {
+        const data = await fetchJson(`${API_URL}?limit=100000`);
+
+        // Special forms (e.g. Mega evolutions) have IDs from 10001 upwards.
+        pokemonNameList = data.results.filter(
+            (pokemon) => getIdFromUrl(pokemon.url) < FIRST_FORM_ID
+        );
+    }
+
+    return pokemonNameList;
 }
 
 function displaySearchResults(pokemon) {
+    isSearchActive = true;
     displayedPokemonData = pokemon;
 
     pokemonList.innerHTML = pokemon.map(createPokemonCard).join("");
@@ -159,8 +183,8 @@ async function loadEvolutionChain(pokemon) {
     return evolutionData;
 }
 
-function getSpeciesId(species) {
-    return species.url.split("/").at(-2);
+function getIdFromUrl(url) {
+    return Number(url.split("/").at(-2));
 }
 
 function updateNavigationButtons(currentIndex) {
@@ -311,7 +335,7 @@ function setPokemonCardEventListeners() {
         if (!card) return;
 
         const pokemonId = Number(card.dataset.pokemonId);
-        const pokemon = pokemonDetailsData.find(
+        const pokemon = displayedPokemonData.find(
             (item) => item.id === pokemonId
         );
 

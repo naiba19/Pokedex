@@ -65,7 +65,7 @@ function createEvolutionItem(species, currentName) {
 
     return `
         <span class="evolution-item" ${isCurrent ? 'aria-current="true"' : ""}>
-            <img src="${ARTWORK_URL}/${getSpeciesId(species)}.png" alt="">
+            <img src="${ARTWORK_URL}/${getIdFromUrl(species.url)}.png" alt="">
             <span>${species.name}</span>
         </span>
     `;

@@ -8,7 +8,7 @@ A responsive Pokédex web app built with plain HTML, CSS and JavaScript. It load
 
 - **Pokémon list:** cards with artwork, name and types, colored by the main type
 - **Load more:** 20 Pokémon at a time, with a loading screen
-- **Search:** filters the loaded Pokémon by name, starting at 3 letters
+- **Search:** finds any Pokémon by name, starting at 3 letters
 - **Detail view:** artwork, ID, types and all six base stats as bars
 - **Evolution tree:** images for every stage, including branches such as Eevee's
 - **Navigation:** switch Pokémon with the on-screen arrows or the arrow keys
@@ -30,7 +30,7 @@ There are no frameworks, dependencies or build steps.
 ## Technical highlights
 
 - **Caching:** Pokémon details and evolution chains are kept in memory, so they are not requested again.
-- **Lazy loading:** evolution data is only requested when a Pokémon is opened.
+- **Lazy loading:** evolution data is only requested when a Pokémon is opened, and the full name list only on the first search.
 - **Late responses:** if you switch Pokémon quickly, an older response cannot overwrite the current view.
 - **Error handling:** failed requests show a message and can be tried again.
 - **Accessibility:** semantic lists and buttons, ARIA labels, keyboard navigation and support for reduced motion.
