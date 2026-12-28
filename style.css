@@ -1,12 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
 
-
 :root {
     --ball-red: #c8242f;
     --ball-black: #1b1f2a;
     --ball-white: #ffffff;
     --logo-yellow: #ffcb05;
     --page-background: #e8ecf3;
+    --dialog-dark: #111827;
 }
 
 * {
@@ -354,7 +354,7 @@ dialog::backdrop {
     border: none;
     border-radius: 50%;
     background-color: #eeeeee;
-    color: #111827;
+    color: var(--dialog-dark);
     font-size: 24px;
 }
 
@@ -432,7 +432,7 @@ dialog::backdrop {
 .dialog-body {
     padding: 24px;
     border-radius: 24px 24px 0 0;
-    background-color: #111827;
+    background-color: var(--dialog-dark);
     color: #f8fafc;
 }
 
@@ -558,7 +558,7 @@ dialog::backdrop {
     border: none;
     border-radius: 50%;
     background-color: #eeeeee;
-    color: #111827;
+    color: var(--dialog-dark);
     font-size: 24px;
     display: flex;
     align-items: center;
@@ -626,15 +626,11 @@ dialog::backdrop {
     display: none;
 }
 
-.loading-overlay p {
-    margin: 0;
-}
-
 /* White ring between dark rings, so it is visible on every card color. */
 :focus-visible {
     outline: 3px solid #ffffff;
     outline-offset: 2px;
-    box-shadow: 0 0 0 7px #111827;
+    box-shadow: 0 0 0 7px var(--dialog-dark);
 }
 
 /* Only when there is free space next to the cards. */
@@ -651,10 +647,6 @@ dialog::backdrop {
 
     .pokemon-list {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .header-content {
-        flex-wrap: wrap;
     }
 }
 
@@ -686,10 +678,6 @@ dialog::backdrop {
 @media (max-width: 480px) {
     .header {
         padding: 20px 16px 52px;
-    }
-
-    .header-content {
-        justify-content: center;
     }
 
     .logo img {
@@ -747,11 +735,5 @@ dialog::backdrop {
 @media (max-width: 320px) {
     .content {
         padding: 56px 12px 20px;
-    }
-
-    .pokemon-card {
-        min-width: 0;
-        margin-left: 0;
-        transform: none;
     }
 }
