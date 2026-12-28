@@ -4,7 +4,7 @@ A responsive Pokédex web app built with plain HTML, CSS and JavaScript. It load
 
 **[Open the live demo](https://naiba19.github.io/Pokedex/)**
 
-![Pokémon list with cards colored by type](./assets/screenshots/list.webp)
+![Pokémon list with cards colored by type](./assets/screenshots/pokemon-list.webp)
 
 ## Features
 
@@ -18,7 +18,7 @@ A responsive Pokédex web app built with plain HTML, CSS and JavaScript. It load
 
 | Detail view | Mobile |
 | --- | --- |
-| <img src="./assets/screenshots/dialog.webp" alt="Detail view of Eevee with stats and evolution tree" width="560"> | <img src="./assets/screenshots/mobile.webp" alt="Detail view of Charizard on a phone" width="220"> |
+| <img src="./assets/screenshots/pokemon-details.webp" alt="Detail view of Eevee with stats and evolution tree" width="560"> | <img src="./assets/screenshots/mobile-view.webp" alt="Detail view of Charizard on a phone" width="220"> |
 
 ## Built with
 
