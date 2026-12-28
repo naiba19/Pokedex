@@ -70,3 +70,7 @@ function createEvolutionItem(species, currentName) {
         </span>
     `;
 }
+
+function createNotFoundMessage() {
+    return `<p class="not-found" data-id="not-found" role="alert">No match found.</p>`;
+}

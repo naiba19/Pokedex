@@ -13,9 +13,11 @@
 <body onload="init()">
     <header class="header">
         <div class="header-content">
-            <a class="logo" href="./index.html" aria-label="Pokédex home">
-                <img src="./assets/pokedex-logo.png" alt="Pokédex">
-            </a>
+            <h1>
+                <a class="logo" href="./index.html">
+                    <img src="./assets/pokedex-logo.png" alt="Pokédex">
+                </a>
+            </h1>
 
             <form class="search-form">
                 <label for="search-input">Search Pokémon</label>
@@ -32,12 +34,6 @@
     </header>
 
     <main data-id="content" class="content">
-
-        <p class="not-found" data-id="not-found" hidden>
-            No match found.
-        </p>
-
-
         <div class="loading-overlay" data-id="loading" role="status" hidden>
             <span class="spinner" aria-hidden="true"></span>
             <p>Loading...</p>

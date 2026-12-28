@@ -39,7 +39,6 @@ const dialog = document.querySelector('[data-id="dialog"]');
 const searchForm = document.querySelector(".search-form");
 const searchInput = document.querySelector('[data-id="search-input"]');
 const searchHint = document.querySelector(".search-hint");
-const notFound = document.querySelector('[data-id="not-found"]');
 const loadError = document.querySelector(".load-error");
 const loading = document.querySelector('[data-id="loading"]');
 
@@ -144,8 +143,21 @@ function resetPokemonSearch() {
     displayedPokemonData = [...pokemonDetailsData];
 
     renderAllPokemonCards();
-    loadMoreButton.textContent = "Load More";
-    notFound.hidden = true;
+    updateLoadMoreButton("Load More", "Load more Pokémon");
+    updateNotFoundMessage(false);
+}
+
+function updateLoadMoreButton(text, label) {
+    loadMoreButton.textContent = text;
+    loadMoreButton.setAttribute("aria-label", label);
+}
+
+function updateNotFoundMessage(isVisible) {
+    document.querySelector('[data-id="not-found"]')?.remove();
+
+    if (isVisible) {
+        pokemonList.insertAdjacentHTML("beforebegin", createNotFoundMessage());
+    }
 }
 
 async function findPokemonByName(searchTerm) {
@@ -172,8 +184,8 @@ function displaySearchResults(pokemon) {
     displayedPokemonData = pokemon;
 
     pokemonList.innerHTML = pokemon.map(createPokemonCard).join("");
-    notFound.hidden = pokemon.length !== 0;
-    loadMoreButton.textContent = "Back";
+    updateNotFoundMessage(pokemon.length === 0);
+    updateLoadMoreButton("Back", "Back to all Pokémon");
 }
 
 function renderAllPokemonCards() {
